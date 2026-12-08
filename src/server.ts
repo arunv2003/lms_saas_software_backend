@@ -1,3 +1,4 @@
+/// <reference path="./types/express.d.ts" />
 import http from 'http';
 import { createApp } from './app.js';
 import { connectDB } from './config/db.js';

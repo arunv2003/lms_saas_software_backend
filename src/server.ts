@@ -1,6 +1,6 @@
 /// <reference path="./types/express.d.ts" />
 import http from 'http';
-import { createApp } from './app.js';
+import app, { createApp } from './app.js';
 import { connectDB } from './config/db.js';
 import { ENV } from './config/env.js';
 import { seedSuperAdmin } from './config/seedSuperAdmin.js';
@@ -42,7 +42,11 @@ const startServer = async () => {
   process.on('SIGTERM', shutdown);
 };
 
-startServer().catch((err) => {
-  console.error('[Server] Fatal startup error:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('[Server] Fatal startup error:', err);
+    process.exit(1);
+  });
+}
+
+export default app;

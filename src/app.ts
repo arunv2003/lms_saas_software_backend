@@ -7,6 +7,8 @@ import morgan from 'morgan';
 import { ENV } from './config/env.js';
 import { generalApiLimiter } from './middleware/rateLimiter.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { uploadDir } from './middleware/upload.js';
+import { connectDB } from './config/db.js';
 import path from 'path';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { superAdminRoutes } from './modules/superAdmin/superAdmin.routes.js';
@@ -73,7 +75,17 @@ export const createApp = (): Application => {
   });
 
   // Static Files (Uploaded lecture notes, PDFs, videos)
-  app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+  app.use('/uploads', express.static(uploadDir));
+
+  // Ensure DB is connected before handling API v1 requests (essential for serverless)
+  app.use('/api/v1', async (_req, _res, next) => {
+    try {
+      await connectDB();
+      next();
+    } catch (error) {
+      next(error);
+    }
+  });
 
   // API Routes
   app.use('/api/v1/auth', authRoutes);
@@ -110,3 +122,6 @@ export const createApp = (): Application => {
 
   return app;
 };
+
+const app = createApp();
+export default app;
